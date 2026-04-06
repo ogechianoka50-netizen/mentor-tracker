@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mentor Tracker</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#EEF3FB;--card:#FFFFFF;
+  --nav:#0D1F4E;
+  --bl:#1A3A8F;--blm:#1E45A8;--bll:#E0EAFF;--blll:#F0F5FF;
+  --sky:#3B6FD4;
+  --gold:#8A6800;--goldl:#FEF6D6;--goldb:#C9980A;
+  --t:#0A1628;--t2:#2B3F6B;--t3:#7A8FB8;
+  --b:rgba(26,58,143,.09);--b2:rgba(26,58,143,.18);
+  --red:#B52C2C;--redl:#FEF0F0;
+  --amb:#8A6000;--ambl:#FFF8E0;
+  --r:16px;--rs:10px;
+}
+body{font-family:-apple-system,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;overflow-x:hidden;font-size:15px;-webkit-tap-highlight-color:transparent;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100vh}
+.pg{padding:1.2rem 1rem 5.5rem;animation:pgIn .2s ease}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:flex-end;padding:6px 0 env(safe-area-inset-bottom,10px);z-index:100}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:4px;font-family:inherit;transition:transform .12s}
+.nb:active{transform:scale(.9)}
+.ni{font-size:20px;line-height:1.2}
+.nl{font-size:10px;color:rgba(255,255,255,.45);font-weight:600;letter-spacing:.2px}
+.nb.active .nl{color:#fff}
+.log-nb{flex:0 0 70px}
+.log-circ{width:52px;height:52px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;margin:-22px auto 3px;box-shadow:0 4px 18px rgba(59,111,212,.5);transition:transform .15s}
+.log-nb:active .log-circ{transform:scale(.93)}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--b);padding:1rem 1.1rem;margin-bottom:12px}
+.inset{background:var(--blll);border-radius:var(--rs);padding:11px 13px;border:1px solid var(--b)}
+.h1{font-size:22px;font-weight:700;color:var(--bl);letter-spacing:-.3px;margin-bottom:3px}
+.sub{font-size:13px;color:var(--t3);margin-bottom:1.2rem}
+.lbl{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.sm{font-size:13px;color:var(--t2);line-height:1.6}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.bg{background:var(--bll);color:var(--bl)}
+.ba{background:var(--ambl);color:var(--amb)}
+.br{background:var(--redl);color:var(--red)}
+.bgold{background:var(--goldl);color:var(--gold);border:1px solid rgba(201,152,10,.25)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sc{background:var(--card);border-radius:var(--rs);border:1px solid var(--b);padding:11px 8px;text-align:center}
+.sn{font-size:26px;font-weight:700;color:var(--bl);line-height:1}
+.sl{font-size:11px;color:var(--t3);margin-top:3px;line-height:1.3}
+.sc.gold{border-color:var(--goldb);background:var(--goldl)}
+.sc.gold .sn{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:var(--rs);border:1px solid var(--b2);background:var(--card);cursor:pointer;font-size:14px;font-weight:700;color:var(--t2);transition:all .15s;font-family:inherit;line-height:1}
+.btn:active{transform:scale(.97)}
+.btn-g{background:var(--bl);color:#fff;border-color:var(--bl)}
+.btn-g:active{background:var(--blm)}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px}
+.btn-f{width:100%;display:flex}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--t3)}
+.btn-ghost:active{background:var(--blll)}
+.btn-danger{color:var(--red);border-color:rgba(181,44,44,.2);background:var(--card)}
+.field{margin-bottom:14px}
+.fl{font-size:13px;font-weight:700;color:var(--t);display:block;margin-bottom:6px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:11px 13px;border:1.5px solid var(--b2);border-radius:var(--rs);font-size:14px;color:var(--t);background:var(--card);font-family:inherit;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+textarea{resize:none;min-height:72px;line-height:1.55}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231A3A8F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--bl);box-shadow:0 0 0 3px rgba(26,58,143,.1)}
+.tog-row{display:flex;gap:8px}
+.tog{flex:1;padding:10px;border-radius:var(--rs);border:1.5px solid var(--b2);background:var(--card);text-align:center;font-size:13px;font-weight:700;color:var(--t3);cursor:pointer;transition:all .15s;font-family:inherit}
+.tog.sel{background:var(--bll);border-color:var(--bl);color:var(--bl)}
+.chips-wrap{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 13px;border-radius:20px;border:1.5px solid var(--b2);background:var(--card);font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .15s;font-family:inherit;line-height:1}
+.chip.sel{background:var(--bll);border-color:var(--bl);color:var(--bl)}
+.mood-row{display:flex;gap:6px}
+.mbt{flex:1;padding:9px 3px;border-radius:var(--rs);border:1.5px solid var(--b);background:var(--card);text-align:center;cursor:pointer;transition:all .15s;font-family:inherit}
+.mbt .em{font-size:22px;display:block;line-height:1.2}
+.mbt .ml{font-size:10px;color:var(--t3);display:block;margin-top:2px}
+.mbt.sel{border-color:var(--bl);background:var(--bll)}
+.mbt.sel .ml{color:var(--bl);font-weight:700}
+.prog{margin-bottom:10px}
+.prog-hd{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-lbl{font-size:13px;font-weight:700;color:var(--t)}
+.prog-val{font-size:12px;color:var(--t3)}
+.prog-track{height:9px;background:var(--blll);border-radius:5px;overflow:hidden;border:1px solid var(--b)}
+.prog-fill{height:100%;border-radius:5px;transition:width .6s ease}
+.pf-g{background:var(--bl)}
+.pf-a{background:var(--goldb)}
+.pf-r{background:var(--red)}
+.drow{display:flex;gap:7px;margin-top:7px}
+.dbt{flex:1;padding:8px 3px;border-radius:8px;border:1.5px solid var(--b2);background:var(--card);text-align:center;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;color:var(--t2)}
+.dbt.sel-d{background:var(--redl);border-color:var(--red);color:var(--red)}
+.dbt.sel-s{background:var(--blll);border-color:var(--b2);color:var(--t2)}
+.dbt.sel-u{background:var(--bll);border-color:var(--bl);color:var(--bl)}
+.mc{background:var(--card);border-radius:var(--r);border:1px solid var(--b);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.mc:active{border-color:var(--bl);box-shadow:0 2px 12px rgba(26,58,143,.1)}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0}
+.mc-info{flex:1;min-width:0}
+.mc-name{font-size:15px;font-weight:700;color:var(--t);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-meta{font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.alert{border-radius:var(--rs);padding:11px 13px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px}
+.alert-r{background:var(--redl);border:1px solid rgba(181,44,44,.2)}
+.alert-a{background:var(--ambl);border:1px solid rgba(138,96,0,.2)}
+.alert-ic{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-tx{font-size:13px;font-weight:600;color:var(--t);line-height:1.45;flex:1}
+.alert-sub{font-size:12px;color:var(--t2);margin-top:2px;font-weight:400}
+.sh{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--b)}
+.sh:last-child{border-bottom:none}
+.sh-em{font-size:20px;flex-shrink:0;margin-top:1px}
+.sh-info{flex:1;min-width:0}
+.sh-date{font-size:13px;font-weight:700;color:var(--t);margin-bottom:2px}
+.sh-tp{font-size:12px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-fu{font-size:11px;color:var(--goldb);font-weight:700;margin-top:2px}
+.phdr{background:linear-gradient(135deg,#0D1F4E 0%,#1A3A8F 100%);border-radius:var(--r);padding:1.25rem;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.phdr::after{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.05)}
+.pname{font-size:22px;font-weight:700;margin-bottom:3px;letter-spacing:-.3px}
+.pmeta{font-size:13px;opacity:.8;margin-bottom:10px}
+.sw-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;cursor:pointer}
+.sw-lbl{font-size:14px;font-weight:700;color:var(--t)}
+.sw-sub{font-size:12px;color:var(--t3);margin-top:1px}
+.sw-track{width:46px;height:26px;border-radius:13px;background:var(--b2);transition:background .2s;flex-shrink:0;position:relative}
+.sw-track.on{background:var(--bl)}
+.sw-thumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.sw-track.on .sw-thumb{transform:translateX(20px)}
+.tip-cat{background:var(--card);border-radius:var(--r);border:1px solid var(--b);margin-bottom:10px;overflow:hidden}
+.tip-hd{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;background:none;border:none;width:100%;text-align:left;font-family:inherit}
+.tip-hd:active{background:var(--blll)}
+.tip-icon{font-size:20px;flex-shrink:0}
+.tip-title{font-size:14px;font-weight:700;color:var(--t);flex:1}
+.tip-arr{font-size:12px;color:var(--t3);transition:transform .2s;flex-shrink:0}
+.tip-arr.open{transform:rotate(180deg)}
+.tip-body{padding:0 14px 14px;display:none}
+.tip-body.open{display:block}
+.tip-item{padding:9px 0 9px 16px;border-bottom:1px solid var(--b);font-size:13px;color:var(--t2);line-height:1.6;position:relative}
+.tip-item:last-child{border-bottom:none}
+.tip-item::before{content:'';position:absolute;left:2px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--bll);border:2px solid var(--bl)}
+.goal-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bll);border:1px solid var(--b2);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--bl);margin:3px}
+.goal-del{background:none;border:none;cursor:pointer;color:var(--t3);font-size:16px;line-height:1;padding:0 2px;font-family:inherit}
+.back{display:inline-flex;align-items:center;gap:5px;background:none;border:none;cursor:pointer;font-size:14px;font-weight:700;color:var(--bl);padding:0 0 14px;font-family:inherit}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--t3)}
+.empty-ic{font-size:42px;margin-bottom:10px}
+.empty-tx{font-size:14px;line-height:1.6;margin-bottom:16px}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--nav);color:#fff;padding:11px 22px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:200;white-space:nowrap;box-shadow:0 4px 16px rgba(13,31,78,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.setup{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem}
+.setup-logo{font-size:56px;margin-bottom:12px;animation:logoIn .5s ease}
+@keyframes logoIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.setup-title{font-size:26px;font-weight:700;color:var(--nav);text-align:center;margin-bottom:6px}
+.setup-sub{font-size:14px;color:var(--t2);text-align:center;line-height:1.7;margin-bottom:1.8rem;max-width:290px}
+.hero{background:linear-gradient(135deg,#0D1F4E 0%,#1A3A8F 100%);border-radius:var(--r);padding:1.25rem;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.overdue{font-size:11px;font-weight:700;color:var(--red)}
+.dv{height:1px;background:var(--b);margin:12px 0}
+@media(max-width:360px){.sn{font-size:21px}.h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="main"></div>
+  <nav class="nav" id="nav" style="display:none">
+    <button class="nb" id="nb-home" onclick="go('home')"><span class="ni">🏠</span><span class="nl">Home</span></button>
+    <button class="nb" id="nb-mentees" onclick="go('mentees')"><span class="ni">👥</span><span class="nl">Mentees</span></button>
+    <button class="nb log-nb" id="nb-log" onclick="go('log')">
+      <div class="log-circ"><span style="font-size:22px">✏️</span></div>
+      <span class="nl">Log</span>
+    </button>
+    <button class="nb" id="nb-tips" onclick="go('tips')"><span class="ni">💡</span><span class="nl">Tips</span></button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const TOPICS=['Academic','JAMB / WAEC Prep','Behaviour','Emotional Wellbeing','Family','Career Goals','Peer Relationships','Tailoring / Skills','Mental Health','Other'];
+const MOODS=['😞','😕','😐','🙂','😄'];
+const MOOD_L=['Very low','Low','Okay','Good','Great'];
+const CLASSES=['SS1','SS2','SS3','JSS1','JSS2','JSS3'];
+const STATUS_L=['Doing well','Needs support','Urgent attention'];
+const STATUS_CL=['bg','ba','br'];
+const AV_C=['#0D1F4E','#1A3A8F','#1E45A8','#163580','#0F2B6B','#2050A0'];
+const TIPS=[
+  {cat:'Withdrawn or quiet mentee',icon:'🤫',items:["Don't force conversation — sit alongside them in silence first. Your presence means more than words.","Ask about small specific things: 'What did you eat today?' opens more than 'How are you feeling?'","Bring an activity you can do side by side. Pressure to talk eases when hands are busy.","Celebrate the fact that they showed up. 'I'm glad you're here' is sometimes all that's needed.","Gently check if something happened since your last session — withdrawal often means something changed at home."]},
+  {cat:'Exam stress & JAMB / WAEC pressure',icon:'📚',items:["Acknowledge before advising: 'WAEC and JAMB are a lot. It makes complete sense that you're feeling this.'","Break it down to one thing: 'Which subject feels hardest right now?' Start there, not everywhere.","Remind them of past wins: 'Remember when you thought you'd fail that test and you didn't?'","Separate identity from results: 'Your score is not who you are. Let's work on the next step.'","One past-question paper per subject per week, reviewed together, beats cramming alone every time."]},
+  {cat:'Family difficulties & broken homes',icon:'🏠',items:["Don't push for details. Validate what they share: 'That sounds really hard. Thank you for trusting me.'","Remind them clearly: what happens at home is not their fault and not their responsibility to fix.","Help them find one safe space outside your sessions — a teacher, aunt, or trusted neighbour.","Focus on what they can control: their daily routine, their body, their goals. Small anchors build stability.","Avoid badmouthing family members — it can create guilt and close them down. Stay neutral and caring."]},
+  {cat:'Warning signs to watch for',icon:'🚨',items:["Sudden withdrawal after being open — something may have happened. Check in gently.","Consistent low mood across 3 or more sessions — consider involving a trusted adult at school.","Absence or lateness without explanation — this can signal shame, fear, or a home crisis.","Talk of hopelessness or 'what's the point' — take it seriously. Ask directly: 'Are you safe?'","Dramatic changes in appearance, hygiene, or energy — the body's signals when someone is struggling."]},
+  {cat:'Celebrating wins & building confidence',icon:'🌟',items:["Name it explicitly: 'I want you to know I noticed that. That took real courage.'","Ask them to own it: 'Say it yourself — what did you do well this week?'","Small wins count: attendance, trying something hard, speaking up once, not giving up.","Write down their wins and read them back months later — powerful evidence against self-doubt.","Let their face when you celebrate them remind you why this work matters."]},
+  {cat:'Staying consistent as a mentor',icon:'🔄',items:["Show up even when sessions feel flat or short. Consistency is the message.","If you must miss a session, communicate early and rebook immediately. It models reliability.","End every session with one specific next step — for them and for you.","'20 minutes fully present' is better than an hour of distracted presence.","Log your sessions even if brief. The record builds confidence and helps you spot patterns."]}
+];
+
+async function sg(k){try{const r=await window.storage.get(k);if(r)return JSON.parse(r.value)}catch{}try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch{}return null}
+async function ss(k,v){const s=JSON.stringify(v);try{await window.storage.set(k,s)}catch{}try{localStorage.setItem(k,s)}catch{}}
+
+let mentor={name:'',streak:0,lastLog:null,setup:false};
+let mentees=[],sessions=[];
+let tab='home',sub=null,selId=null,tipOpen=-1;
+let lTop=[],lMood=2,lType='in-person',lDel={a:0,b:0,e:0},lFU=false,lMid='';
+let _st=0;
+
+async function init(){
+  const[m,me,s]=await Promise.all([sg('mt_m'),sg('mt_me'),sg('mt_s')]);
+  if(m)mentor=m;if(me)mentees=me;if(s)sessions=s;
+  if(mentor.setup)document.getElementById('nav').style.display='flex';
+  render();
+}
+function go(t,s2,id){
+  if(!mentor.setup)return;
+  if(t!==tab){sub=null;selId=null;}
+  tab=t;if(s2!==undefined)sub=s2;if(id!==undefined)selId=id;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nb-'+t);if(nb)nb.classList.add('active');
+  if(t==='log'){lTop=[];lMood=2;lType='in-person';lDel={a:0,b:0,e:0};lFU=false;if(selId)lMid=selId;else if(!lMid&&mentees.length)lMid=mentees[0].id;}
+  render();
+}
+function render(){document.getElementById('main').innerHTML=`<div class="anim">${mentor.setup?pageHTML():setupHTML()}</div>`;}
+function pageHTML(){
+  if(tab==='home')return homeHTML();
+  if(tab==='mentees'){if(sub==='add'||sub==='edit')return mformHTML();if(sub==='profile')return profHTML();return mlistHTML();}
+  if(tab==='log')return logHTML();
+  if(tab==='tips')return tipsHTML();
+  return homeHTML();
+}
+
+function setupHTML(){
+  const d=new Date().toISOString().split('T')[0];
+  return`<div class="setup">
+  <div class="setup-logo">📘</div>
+  <div class="setup-title">Mentor Tracker</div>
+  <div class="setup-sub">Built for mentors supporting teenagers in Lagos secondary schools. Simple, focused, practical.</div>
+  <div class="card" style="width:100%">
+    <div class="field"><label class="fl">Your name</label><input type="text" id="sn" placeholder="e.g. Tolu Adesanya"/></div>
+    <div class="field" style="margin-bottom:0"><label class="fl">Today's date</label><input type="date" id="sd" value="${d}"/></div>
+  </div>
+  <button class="btn btn-g btn-f" onclick="doSetup()" style="font-size:15px;padding:13px;margin-top:4px">Start mentoring →</button>
+  </div>`;
+}
+function doSetup(){
+  const n=(document.getElementById('sn').value||'').trim();
+  if(!n){toast('Please enter your name');return;}
+  mentor={name:n,streak:0,lastLog:null,setup:true};
+  ss('mt_m',mentor);document.getElementById('nav').style.display='flex';tab='home';render();
+}
+
+function homeHTML(){
+  const now=new Date(),h=now.getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const fn=mentor.name.split(' ')[0];
+  const ws=new Date(now);ws.setDate(now.getDate()-now.getDay());ws.setHours(0,0,0,0);
+  const wsess=sessions.filter(s=>new Date(s.date)>=ws).length;
+  const alerts=getAlerts();
+  return`<div class="pg">
+  <div class="hero">
+    <div style="font-size:12px;opacity:.6;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">${now.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long'})}</div>
+    <div style="font-size:21px;font-weight:700;margin-bottom:2px;letter-spacing:-.3px">${greet}, ${esc(fn)} 👋</div>
+    <div style="font-size:13px;opacity:.75">${mentees.length} mentee${mentees.length!==1?'s':''} in your care</div>
+  </div>
+  <div class="sgrid">
+    <div class="sc"><div class="sn">${mentees.length}</div><div class="sl">Mentees</div></div>
+    <div class="sc"><div class="sn">${wsess}</div><div class="sl">This week</div></div>
+    <div class="sc gold"><div class="sn">${mentor.streak||0}${(mentor.streak||0)>=3?'🔥':''}</div><div class="sl">Day streak</div></div>
+  </div>
+  ${alerts.length?`<div class="lbl">Needs attention</div>${alerts.map(a=>`<div class="alert ${a.t}"><div class="alert-ic">${a.ic}</div><div><div class="alert-tx">${esc(a.tx)}</div>${a.sub?`<div class="alert-sub">${esc(a.sub)}</div>`:''}</div></div>`).join('')}`:``}
+  <div class="lbl">Quick actions</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <button class="btn btn-g btn-f" onclick="go('log')">✏️ Log session</button>
+    <button class="btn btn-f" onclick="go('mentees','add')">➕ Add mentee</button>
+  </div>
+  ${mentees.length?`<div class="lbl">Your mentees</div>${mentees.slice(0,4).map(m=>{
+    const ls=lastS(m.id),od=isOD(m.id),fu=hasFU(m.id);
+    return`<div class="mc" onclick="go('mentees','profile',${JSON.stringify(m.id)})">
+      <div class="av" style="background:${avC(m.id)}">${m.name[0].toUpperCase()}</div>
+      <div class="mc-info"><div class="mc-name">${esc(m.name)}</div><div class="mc-meta">${esc(m.class||'')}${m.school?' · '+esc(m.school):''}</div></div>
+      <div class="mc-right">
+        <span class="badge ${STATUS_CL[m.status||0]}">${STATUS_L[m.status||0]}</span>
+        ${od?`<span class="overdue">Overdue 📅</span>`:ls?`<span style="font-size:11px;color:var(--t3)">${rd(ls.date)}</span>`:''}
+        ${fu?`<span class="badge bgold">Follow-up ⚡</span>`:''}
+      </div>
+    </div>`;}).join('')}${mentees.length>4?`<button class="btn btn-ghost btn-f" onclick="go('mentees')">View all ${mentees.length} mentees →</button>`:''}`
+  :`<div class="inset" style="text-align:center;padding:1.5rem"><div style="font-size:32px;margin-bottom:8px">👥</div><div class="sm" style="margin-bottom:12px">Add your first mentee to begin tracking their journey.</div><button class="btn btn-g" onclick="go('mentees','add')">Add a mentee →</button></div>`}
+  </div>`;
+}
+
+function mlistHTML(){
+  return`<div class="pg">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem">
+    <div><div class="h1">Mentees</div><div class="sub">${mentees.length} young ${mentees.length===1?'person':'people'}</div></div>
+    <button class="btn btn-g btn-sm" onclick="go('mentees','add')">+ Add</button>
+  </div>
+  ${!mentees.length?`<div class="empty"><div class="empty-ic">👧🏾</div><div class="empty-tx">No mentees yet.<br>Add your first mentee to begin.</div><button class="btn btn-g" onclick="go('mentees','add')">Add a mentee</button></div>`:
+  mentees.map(m=>{const ls=lastS(m.id),od=isOD(m.id),fu=hasFU(m.id);
+    return`<div class="mc" onclick="go('mentees','profile',${JSON.stringify(m.id)})">
+      <div class="av" style="background:${avC(m.id)}">${m.name[0].toUpperCase()}</div>
+      <div class="mc-info"><div class="mc-name">${esc(m.name)}</div><div class="mc-meta">${esc(m.class||'')}${m.school?' · '+esc(m.school):''} · Age ${m.age||'—'}</div></div>
+      <div class="mc-right">
+        <span class="badge ${STATUS_CL[m.status||0]}">${STATUS_L[m.status||0]}</span>
+        ${od?`<span class="overdue">Overdue 📅</span>`:ls?`<span style="font-size:11px;color:var(--t3)">${rd(ls.date)}</span>`:`<span style="font-size:11px;color:var(--t3)">No sessions</span>`}
+        ${fu?`<span class="badge bgold">Follow-up ⚡</span>`:''}
+      </div>
+    </div>`;}).join('')}
+  </div>`;
+}
+
+function profHTML(){
+  const m=mentees.find(x=>x.id===selId);if(!m)return mlistHTML();
+  const sl=sessions.filter(s=>s.menteeId===m.id).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const p=m.progress||{a:3,b:3,e:3};
+  const pc=v=>v>=4?'pf-g':v>=3?'pf-a':'pf-r';
+  const pw=v=>Math.round((v/5)*100)+'%';
+  return`<div class="pg">
+  <button class="back" onclick="go('mentees')">← Back</button>
+  <div class="phdr">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">
+      <div class="pname">${esc(m.name)}</div>
+      <span class="badge" style="background:rgba(255,255,255,.18);color:#fff">${STATUS_L[m.status||0]}</span>
+    </div>
+    <div class="pmeta">Age ${m.age||'—'} · ${esc(m.class||'—')} · ${esc(m.school||'—')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:#fff;font-size:12px" onclick="lMid=${JSON.stringify(m.id)};go('log')">✏️ Log session</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:#fff;font-size:12px" onclick="go('mentees','edit',${JSON.stringify(m.id)})">✎ Edit</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl">Progress</div>
+    <div class="prog"><div class="prog-hd"><span class="prog-lbl">📚 Academic</span><span class="prog-val">${p.a.toFixed(1)}/5</span></div><div class="prog-track"><div class="prog-fill ${pc(p.a)}" style="width:${pw(p.a)}"></div></div></div>
+    <div class="prog"><div class="prog-hd"><span class="prog-lbl">🤝 Behaviour</span><span class="prog-val">${p.b.toFixed(1)}/5</span></div><div class="prog-track"><div class="prog-fill ${pc(p.b)}" style="width:${pw(p.b)}"></div></div></div>
+    <div class="prog" style="margin-bottom:0"><div class="prog-hd"><span class="prog-lbl">💙 Emotional Wellbeing</span><span class="prog-val">${p.e.toFixed(1)}/5</span></div><div class="prog-track"><div class="prog-fill ${pc(p.e)}" style="width:${pw(p.e)}"></div></div></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Status</div>
+    <div class="tog-row">${STATUS_L.map((s,i)=>`<button class="tog${(m.status||0)===i?' sel':''}" onclick="setSt(${JSON.stringify(m.id)},${i})">${s}</button>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="lbl">Goals</div>
+    <div id="gc-${m.id}" style="margin-bottom:10px">${(m.goals||[]).length?(m.goals).map((g,i)=>`<span class="goal-chip">${esc(g)}<button class="goal-del" onclick="delG(${JSON.stringify(m.id)},${i})">×</button></span>`).join(''):`<span class="sm" style="color:var(--t3)">No goals yet</span>`}</div>
+    <div style="display:flex;gap:8px"><input type="text" id="ng-${m.id}" placeholder="Add a goal…" style="flex:1" onkeydown="if(event.key==='Enter')addG(${JSON.stringify(m.id)})"/><button class="btn btn-g btn-sm" onclick="addG(${JSON.stringify(m.id)})">Add</button></div>
+  </div>
+  ${m.background?`<div class="card"><div class="lbl">Private notes</div><div class="sm">${esc(m.background)}</div></div>`:''}
+  <div class="card">
+    <div class="lbl">Session history (${sl.length})</div>
+    ${!sl.length?`<div class="sm" style="color:var(--t3)">No sessions logged yet.</div>`:sl.slice(0,8).map(s=>`<div class="sh">
+      <div class="sh-em">${MOODS[s.mood]||'😐'}</div>
+      <div class="sh-info">
+        <div class="sh-date">${fd(s.date)} · ${s.type==='virtual'?'Virtual':'In-person'}</div>
+        <div class="sh-tp">${(s.topics||[]).join(' · ')||'No topics'}</div>
+        ${s.notes?`<div class="sm" style="font-size:12px;margin-top:2px">${esc(s.notes)}</div>`:''}
+        ${s.followUp?`<div class="sh-fu">⚡ Follow-up needed</div>`:''}
+      </div>
+    </div>`).join('')}
+  </div>
+  <button class="btn btn-danger btn-sm" onclick="delM(${JSON.stringify(m.id)})">Delete mentee</button>
+  </div>`;
+}
+
+function mformHTML(){
+  const ed=sub==='edit';
+  const m=ed?mentees.find(x=>x.id===selId):null;
+  _st=m?m.status||0:0;
+  const d=m||{name:'',age:'',school:'',class:'SS3',background:''};
+  return`<div class="pg">
+  <button class="back" onclick="${ed?`go('mentees','profile',${JSON.stringify(m.id)})`:"go('mentees')"}">${ed?'← Cancel':'← Back'}</button>
+  <div class="h1">${ed?'Edit mentee':'Add a mentee'}</div>
+  <div class="sub">${ed?'Update their details':'A few quick details to get started'}</div>
+  <div class="card">
+    <div class="field"><label class="fl">Full name</label><input type="text" id="mf-n" placeholder="e.g. Amara Okonkwo" value="${esc(d.name)}" autocomplete="off"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label class="fl">Age</label><input type="number" id="mf-a" min="12" max="19" placeholder="e.g. 16" value="${d.age||''}"/></div>
+      <div class="field"><label class="fl">Class</label><select id="mf-c">${CLASSES.map(c=>`<option value="${c}" ${d.class===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label class="fl">School</label><input type="text" id="mf-s" placeholder="e.g. Girls Secondary School, Mushin" value="${esc(d.school||'')}" autocomplete="off"/></div>
+    <div class="field"><label class="fl">Status</label>
+      <div class="tog-row">${STATUS_L.map((s,i)=>`<button class="tog${_st===i?' sel':''}" id="mfs-${i}" onclick="pickSt(${i})" style="font-size:12px">${s}</button>`).join('')}</div>
+    </div>
+    <div class="field" style="margin-bottom:0"><label class="fl">Private background notes <span style="font-weight:400;color:var(--t3)">(optional)</span></label><textarea id="mf-b" placeholder="Home situation, school context, key details…">${esc(d.background||'')}</textarea></div>
+  </div>
+  <button class="btn btn-g btn-f" onclick="${ed?`saveEdit(${JSON.stringify(m.id)})`:'saveNew()'}" style="font-size:15px;padding:13px">${ed?'Save changes':'Add mentee →'}</button>
+  </div>`;
+}
+function pickSt(i){_st=i;[0,1,2].forEach(j=>{const b=document.getElementById('mfs-'+j);if(b)b.className='tog'+(j===i?' sel':'')});}
+function saveNew(){
+  const n=(document.getElementById('mf-n').value||'').trim();if(!n){toast('Please enter a name');return;}
+  const m={id:Date.now(),name:n,age:document.getElementById('mf-a').value||'',class:document.getElementById('mf-c').value,school:(document.getElementById('mf-s').value||'').trim(),status:_st,background:(document.getElementById('mf-b').value||'').trim(),goals:[],progress:{a:3,b:3,e:3},createdAt:new Date().toISOString()};
+  mentees.push(m);ss('mt_me',mentees);toast(n+' added ✓');go('mentees','profile',m.id);
+}
+function saveEdit(id){
+  const m=mentees.find(x=>x.id===id);if(!m)return;
+  const n=(document.getElementById('mf-n').value||'').trim();if(!n){toast('Please enter a name');return;}
+  m.name=n;m.age=document.getElementById('mf-a').value||'';m.class=document.getElementById('mf-c').value;m.school=(document.getElementById('mf-s').value||'').trim();m.status=_st;m.background=(document.getElementById('mf-b').value||'').trim();
+  ss('mt_me',mentees);toast('Saved ✓');go('mentees','profile',id);
+}
+function setSt(id,s){const m=mentees.find(x=>x.id===id);if(m){m.status=s;ss('mt_me',mentees);render();}}
+function delM(id){if(!confirm('Delete this mentee and all their sessions?'))return;mentees=mentees.filter(m=>m.id!==id);sessions=sessions.filter(s=>s.menteeId!==id);ss('mt_me',mentees);ss('mt_s',sessions);toast('Deleted');go('mentees');}
+function addG(id){const inp=document.getElementById('ng-'+id);if(!inp)return;const v=(inp.value||'').trim();if(!v){toast('Enter a goal first');return;}const m=mentees.find(x=>x.id===id);if(!m)return;if(!m.goals)m.goals=[];m.goals.push(v);inp.value='';ss('mt_me',mentees);const gc=document.getElementById('gc-'+id);if(gc)gc.innerHTML=m.goals.map((g,i)=>`<span class="goal-chip">${esc(g)}<button class="goal-del" onclick="delG(${JSON.stringify(id)},${i})">×</button></span>`).join('');toast('Goal added');}
+function delG(id,i){const m=mentees.find(x=>x.id===id);if(!m||!m.goals)return;m.goals.splice(i,1);ss('mt_me',mentees);const gc=document.getElementById('gc-'+id);if(gc)gc.innerHTML=m.goals.length?m.goals.map((g,j)=>`<span class="goal-chip">${esc(g)}<button class="goal-del" onclick="delG(${JSON.stringify(id)},${j})">×</button></span>`).join(''):`<span class="sm" style="color:var(--t3)">No goals yet</span>`;}
+
+function logHTML(){
+  if(!mentees.length)return`<div class="pg"><div class="h1">Log a session</div><div class="empty" style="margin-top:2rem"><div class="empty-ic">👥</div><div class="empty-tx">Add a mentee first before logging a session.</div><button class="btn btn-g" onclick="go('mentees','add')">Add a mentee →</button></div></div>`;
+  const mid=lMid||mentees[0].id;
+  return`<div class="pg">
+  <div class="h1">Log a session</div>
+  <div class="sub">Takes less than a minute</div>
+  <div class="card">
+    <div class="field"><label class="fl">Mentee</label>
+    <select id="l-me" onchange="lMid=this.value">${mentees.map(m=>`<option value="${m.id}" ${m.id==mid?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+    <div class="field"><label class="fl">Date</label><input type="date" id="l-dt" value="${new Date().toISOString().split('T')[0]}"/></div>
+    <div class="field"><label class="fl">Session type</label>
+      <div class="tog-row">
+        <button class="tog${lType==='in-person'?' sel':''}" id="lt-ip" onclick="lType='in-person';document.getElementById('lt-ip').className='tog sel';document.getElementById('lt-vt').className='tog'">📍 In-person</button>
+        <button class="tog${lType==='virtual'?' sel':''}" id="lt-vt" onclick="lType='virtual';document.getElementById('lt-vt').className='tog sel';document.getElementById('lt-ip').className='tog'">📱 Virtual</button>
+      </div>
+    </div>
+    <div class="field"><label class="fl">Topics discussed</label>
+      <div class="chips-wrap">${TOPICS.map(t=>`<button class="chip${lTop.includes(t)?' sel':''}" id="tc-${t.replace(/[^a-z]/gi,'_')}" onclick="togT(${JSON.stringify(t)})">${t}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label class="fl">Mentee's mood today</label>
+      <div class="mood-row">${MOODS.map((em,i)=>`<button class="mbt${lMood===i?' sel':''}" id="mb-${i}" onclick="pickM(${i})"><span class="em">${em}</span><span class="ml">${MOOD_L[i]}</span></button>`).join('')}</div>
+    </div>
+    <div class="field"><label class="fl">Quick progress update</label>
+      <div style="font-size:12px;color:var(--t3);margin-bottom:10px">How did each area change this session?</div>
+      ${[['a','📚 Academic'],['b','🤝 Behaviour'],['e','💙 Emotional']].map(([k,lb])=>`<div style="margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--t);margin-bottom:5px">${lb}</div>
+        <div class="drow">
+          <button class="dbt${lDel[k]===-1?' sel-d':''}" id="db-${k}-d" onclick="pickD('${k}',-1)">↓ Declined</button>
+          <button class="dbt${lDel[k]===0?' sel-s':''}" id="db-${k}-s" onclick="pickD('${k}',0)">→ Same</button>
+          <button class="dbt${lDel[k]===1?' sel-u':''}" id="db-${k}-u" onclick="pickD('${k}',1)">↑ Improved</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="field"><label class="fl">Notes <span style="font-weight:400;color:var(--t3)">(optional)</span></label><textarea id="l-nt" placeholder="Anything notable from this session…"></textarea></div>
+    <div class="dv"></div>
+    <div class="sw-row" onclick="lFU=!lFU;const sw=document.getElementById('sw-fu');if(sw)sw.className='sw-track'+(lFU?' on':'')">
+      <div><div class="sw-lbl">⚡ Follow-up needed</div><div class="sw-sub">Flags this mentee for your attention</div></div>
+      <div class="sw-track" id="sw-fu"><div class="sw-thumb"></div></div>
+    </div>
+  </div>
+  <button class="btn btn-g btn-f" onclick="saveS()" style="font-size:15px;padding:13px">Save session ✓</button>
+  </div>`;
+}
+function togT(t){const i=lTop.indexOf(t);if(i>-1)lTop.splice(i,1);else lTop.push(t);const el=document.getElementById('tc-'+t.replace(/[^a-z]/gi,'_'));if(el)el.className='chip'+(lTop.includes(t)?' sel':'');}
+function pickM(i){lMood=i;MOODS.forEach((_,j)=>{const b=document.getElementById('mb-'+j);if(b)b.className='mbt'+(j===i?' sel':'')});}
+function pickD(k,v){lDel[k]=v;const map={'-1':'d','0':'s','1':'u'};['d','s','u'].forEach(x=>{const b=document.getElementById('db-'+k+'-'+x);if(b)b.className='dbt'+(x===map[String(v)]?' sel-'+x:'')});}
+function saveS(){
+  const mid=document.getElementById('l-me').value;if(!mid){toast('Select a mentee');return;}
+  const s={id:Date.now(),menteeId:mid,date:document.getElementById('l-dt').value,type:lType,topics:[...lTop],mood:lMood,notes:(document.getElementById('l-nt').value||'').trim(),followUp:lFU,deltas:{...lDel}};
+  sessions.push(s);
+  const m=mentees.find(x=>x.id==mid);
+  if(m){if(!m.progress)m.progress={a:3,b:3,e:3};m.progress.a=cl(m.progress.a+lDel.a*.5,1,5);m.progress.b=cl(m.progress.b+lDel.b*.5,1,5);m.progress.e=cl(m.progress.e+lDel.e*.5,1,5);}
+  updStr();ss('mt_s',sessions);ss('mt_me',mentees);ss('mt_m',mentor);
+  toast('Session saved ✓');go('mentees','profile',mid);
+}
+function updStr(){const td=new Date().toDateString(),yd=new Date(Date.now()-86400000).toDateString();if(mentor.lastLog===td)return;mentor.streak=mentor.lastLog===yd?(mentor.streak||0)+1:1;mentor.lastLog=td;}
+
+function tipsHTML(){
+  return`<div class="pg">
+  <div class="h1">Mentor Tips</div>
+  <div class="sub">Practical guidance for real situations</div>
+  ${TIPS.map((t,i)=>`<div class="tip-cat">
+    <button class="tip-hd" onclick="tipOpen=${tipOpen===i?-1:i};render()">
+      <span class="tip-icon">${t.icon}</span>
+      <span class="tip-title">${t.cat}</span>
+      <span class="tip-arr${tipOpen===i?' open':''}">▼</span>
+    </button>
+    <div class="tip-body${tipOpen===i?' open':''}">
+      ${t.items.map(it=>`<div class="tip-item">${esc(it)}</div>`).join('')}
+    </div>
+  </div>`).join('')}
+  <div class="inset" style="margin-top:8px">
+    <div style="font-style:italic;font-size:13px;color:var(--t2);line-height:1.8">"Your consistency is the message — not just the content of every session."</div>
+  </div>
+  </div>`;
+}
+
+function getAlerts(){
+  const al=[];
+  mentees.forEach(m=>{
+    if((m.status||0)===2)al.push({t:'alert-r',ic:'🚨',tx:m.name+' — Urgent attention flagged',sub:'Review their profile and follow up soon'});
+    if(isOD(m.id))al.push({t:'alert-a',ic:'📅',tx:m.name+' is overdue for a session',sub:'Last seen: '+(lastS(m.id)?rd(lastS(m.id).date):'never')});
+    if(hasFU(m.id)&&(m.status||0)!==2)al.push({t:'alert-a',ic:'⚡',tx:'Follow-up pending for '+m.name,sub:'Flagged from the last session'});
+  });
+  return al.slice(0,5);
+}
+function lastS(id){return sessions.filter(s=>s.menteeId==id).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||null}
+function isOD(id){const ls=lastS(id);const m=mentees.find(x=>x.id==id);if(!ls)return m&&(Date.now()-new Date(m.createdAt||Date.now()))>14*86400000;return Date.now()-new Date(ls.date)>14*86400000;}
+function hasFU(id){const ls=lastS(id);return ls&&ls.followUp&&(Date.now()-new Date(ls.date)<30*86400000);}
+function avC(id){const i=mentees.findIndex(x=>x.id==id);return AV_C[Math.max(0,i)%AV_C.length];}
+function fd(d){try{return new Date(d+'T12:00').toLocaleDateString('en-NG',{weekday:'short',day:'numeric',month:'short'})}catch{return d}}
+function rd(d){const df=Math.floor((Date.now()-new Date(d))/86400000);if(df===0)return'Today';if(df===1)return'Yesterday';if(df<7)return df+'d ago';if(df<30)return Math.floor(df/7)+'w ago';return Math.floor(df/30)+'mo ago';}
+function cl(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+init();
+</script>
+</body>
+</html>
